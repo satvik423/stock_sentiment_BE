@@ -31,8 +31,10 @@ def analyze_articles(articles, classifier):
             "link": article["link"],
             "date": article["published"]
         })
-        dates.append(pd.to_datetime(article["published"]))
+        # force tz-naive
+        dates.append(pd.to_datetime(article["published"]).tz_localize(None))
     
     distribution = dict(Counter([r["sentiment"] for r in results]))
     print(f"Sentiment distribution computed")
     return {"articles": results, "distribution": distribution, "dates": dates}
+
