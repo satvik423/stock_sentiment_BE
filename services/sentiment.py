@@ -3,16 +3,23 @@ import pandas as pd
 from collections import Counter
 
 def load_model():
+    # We'll use FinBERT, a well-regarded model fine-tuned on financial news.
     model = BertForSequenceClassification.from_pretrained(
-        "StephanAkkerman/FinTwitBERT-sentiment",
+        "ProsusAI/finbert",
         num_labels=3,
-        id2label={0: "neutral", 1: "positive", 2: "negative"},
-        label2id={"neutral": 0, "positive": 1, "negative": 2},
+        id2label={ 0: "positive",1: "negative",2: "neutral"},
+        label2id={"positive": 0, "negative": 1, "neutral": 2},
     )
-    tokenizer = AutoTokenizer.from_pretrained("StephanAkkerman/FinTwitBERT-sentiment")
+    model.eval()
+
+    tokenizer = AutoTokenizer.from_pretrained(
+        "ProsusAI/finbert"
+    )
+
+    # Construct a Huggingface pipeline!
     classifier = pipeline(
-        "text-classification", model=model, tokenizer=tokenizer,
-        device=-1, top_k=None, padding=True, truncation=True, max_length=256
+        "text-classification", model=model, tokenizer=tokenizer, device=1, 
+        top_k=None, padding=True, truncation=True, max_length=256
     )
     print("Model loaded successfully")
     return classifier
